@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-slow-zoom: slow-zoom 20s ease-in-out infinite alternate;
+  
+  @keyframes slow-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+  }
+}
+
+/* Custom Leaflet Dark Mode styles */
+.leaflet-container {
+  background: #050505 !important;
+}
+
+.custom-popup .leaflet-popup-content-wrapper {
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.custom-popup .leaflet-popup-tip {
+  background: #111;
+}
