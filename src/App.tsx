@@ -5,15 +5,16 @@
 
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, Link } from 'react-router-dom';
-import { Ship, Anchor, MapPin, Activity, Bell, Search, Menu, X, ChevronRight, Compass, Shield, Globe, Clock, ArrowUpRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Ship, Anchor, MapPin, Activity, Bell, Search, Menu, X, ChevronRight, Compass, Shield, Globe, Clock, ArrowUpRight, Share2, Download, Sparkles, AlertTriangle, Maximize2, Crosshair, Languages } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMap } from 'react-leaflet';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar } from 'recharts';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMap, Tooltip as MapTooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { cn } from './lib/utils';
 import { MOCK_SHIPS, type ShipData } from './types';
-import { analyzeShipRoute } from './services/geminiService';
+import { analyzeShipRoute, generateProfileImage } from './services/geminiService';
 
 // Fix for Leaflet marker icons in React
 // @ts-ignore
@@ -27,6 +28,7 @@ L.Icon.Default.mergeOptions({
 // --- Components ---
 
 function Navbar({ onLogin }: { onLogin: () => void }) {
+  const { t, i18n } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -35,6 +37,11 @@ function Navbar({ onLogin }: { onLogin: () => void }) {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const toggleLanguage = () => {
+    const nextLang = i18n.language === 'en' ? 'zh' : 'en';
+    i18n.changeLanguage(nextLang);
+  };
 
   return (
     <nav className={cn(
@@ -53,14 +60,23 @@ function Navbar({ onLogin }: { onLogin: () => void }) {
         <div className="hidden md:flex items-center gap-8">
           {['Fleet', 'Logistics', 'Oil & Gas', 'Sustainability', 'Investor Relations'].map((item) => (
             <Link key={item} to="#" className="text-sm font-medium text-white/70 hover:text-white transition-colors">
-              {item}
+              {t(item)}
             </Link>
           ))}
+          
+          <button 
+            onClick={toggleLanguage}
+            className="flex items-center gap-2 text-white/70 hover:text-white transition-colors text-sm font-medium"
+          >
+            <Languages size={18} />
+            {i18n.language === 'en' ? 'CN' : 'EN'}
+          </button>
+
           <button 
             onClick={onLogin}
             className="px-5 py-2 bg-white text-black text-sm font-bold rounded-full hover:bg-blue-600 hover:text-white transition-all transform hover:scale-105"
           >
-            Client Access
+            {t('Client Access')}
           </button>
         </div>
 
@@ -98,22 +114,23 @@ function Navbar({ onLogin }: { onLogin: () => void }) {
 }
 
 function Hero() {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = [
     {
       image: "https://images.unsplash.com/photo-1544449553-3b174457639c?q=80&w=2070&auto=format&fit=crop",
-      title: "Global Maritime Excellence",
-      subtitle: "Connecting continents with sophisticated logistics solutions."
+      title: t("Global Maritime Excellence"),
+      subtitle: t("Connecting continents with sophisticated logistics solutions.")
     },
     {
       image: "https://images.unsplash.com/photo-1494412519320-aa613dfb7738?q=80&w=2070&auto=format&fit=crop",
-      title: "Smart Port Integration",
-      subtitle: "Real-time visibility into the world's most critical supply chains."
+      title: t("Smart Port Integration"),
+      subtitle: t("Real-time visibility into the world's most critical supply chains.")
     },
     {
       image: "https://images.unsplash.com/photo-1516216628859-9bccecad13c7?q=80&w=2071&auto=format&fit=crop",
-      title: "Sustainable Fleet",
-      subtitle: "Leading the industry towards a carbon-neutral shipping future."
+      title: t("Sustainable Fleet"),
+      subtitle: t("Leading the industry towards a carbon-neutral shipping future.")
     }
   ];
 
@@ -175,10 +192,10 @@ function Hero() {
                     className="flex gap-4"
                   >
                     <button className="px-8 py-4 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 transition-all flex items-center gap-2">
-                       Explore Services <ChevronRight size={18} />
+                       {t('Explore Services')} <ChevronRight size={18} />
                     </button>
                     <button className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold backdrop-blur-md border border-white/20 rounded transition-all">
-                       Corporate Profile
+                       {t('Corporate Profile')}
                     </button>
                  </motion.div>
                </div>
@@ -227,17 +244,18 @@ function SectionHeader({ title, subtitle, light = false }: { title: string, subt
 }
 
 function Services() {
+  const { t } = useTranslation();
   const services = [
-    { icon: <Globe />, title: "Global Logistics", desc: "End-to-end supply chain integration across major global hubs." },
-    { icon: <Compass />, title: "Precision Mapping", desc: "Advanced geospatial visibility for fleet optimization." },
-    { icon: <Shield />, title: "Asset Protection", desc: "Rigorous security protocols for valuable industrial cargo." },
-    { icon: <Activity />, title: "Route Analytics", desc: "Data-driven insights to minimize transit time and fuel cost." }
+    { icon: <Globe />, title: t("Global Logistics"), desc: t("End-to-end supply chain integration across major global hubs.") },
+    { icon: <Compass />, title: t("Precision Mapping"), desc: t("Advanced geospatial visibility for fleet optimization.") },
+    { icon: <Shield />, title: t("Asset Protection"), desc: t("Rigorous security protocols for valuable industrial cargo.") },
+    { icon: <Activity />, title: t("Route Analytics"), desc: t("Data-driven insights to minimize transit time and fuel cost.") }
   ];
 
   return (
     <section className="py-24 bg-[#0a0a0a] px-6">
       <div className="max-w-7xl mx-auto">
-        <SectionHeader title="Sophisticated Solutions for" subtitle="Global Trade Networks" light />
+        <SectionHeader title={t("Sophisticated Solutions for")} subtitle={t("Global Trade Networks")} light />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {services.map((s, i) => (
             <motion.div 
@@ -264,6 +282,7 @@ function LoginModal({ onClose, onConfirm, history, onClearHistory }: {
   history: string[],
   onClearHistory: () => void
 }) {
+  const { t } = useTranslation();
   const [shipId, setShipId] = useState('');
   
   return (
@@ -278,12 +297,12 @@ function LoginModal({ onClose, onConfirm, history, onClearHistory }: {
         className="w-full max-w-md bg-[#111] border border-white/10 rounded-3xl p-8 relative z-10 overflow-hidden"
       >
         <div className="absolute top-0 left-0 w-2 h-full bg-blue-600" />
-        <h2 className="text-3xl font-black text-white italic mb-2">Fleet Login</h2>
-        <p className="text-white/50 text-sm mb-8">Enter your secure vessel tracking identification.</p>
+        <h2 className="text-3xl font-black text-white italic mb-2">{t('Fleet Login')}</h2>
+        <p className="text-white/50 text-sm mb-8">{t('Enter your secure vessel tracking identification.')}</p>
         
         <div className="space-y-6">
           <div>
-            <label className="text-[10px] uppercase font-bold text-white/40 tracking-widest pl-1 mb-2 block">Vessel ID</label>
+            <label className="text-[10px] uppercase font-bold text-white/40 tracking-widest pl-1 mb-2 block">{t('Vessel ID')}</label>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" size={18} />
               <input 
@@ -328,7 +347,7 @@ function LoginModal({ onClose, onConfirm, history, onClearHistory }: {
             disabled={!shipId}
             className="w-full py-4 bg-blue-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-blue-700 transition-all shadow-xl shadow-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Access Tracking Hub
+            {t('Access Tracking Hub')}
           </button>
           <div className="flex justify-between items-center px-1">
              <button onClick={onClose} className="text-xs text-white/30 hover:text-white transition-all underline">Need technical help?</button>
@@ -342,10 +361,55 @@ function LoginModal({ onClose, onConfirm, history, onClearHistory }: {
 
 // --- Tracking Hub ---
 
+function MapControls({ currentPos, history }: { currentPos: [number, number], history: { lat: number, lng: number }[] }) {
+  const map = useMap();
+
+  const handleRecenter = () => {
+    map.flyTo(currentPos, 6, {
+      duration: 1.5
+    });
+  };
+
+  const handleZoomToFit = () => {
+    const bounds = L.latLngBounds([currentPos, ...history.map(h => [h.lat, h.lng] as [number, number])]);
+    map.flyToBounds(bounds, {
+      padding: [50, 50],
+      duration: 1.5
+    });
+  };
+
+  return (
+    <div className="absolute top-6 right-6 z-[1000] flex flex-col gap-2">
+      <motion.button 
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={handleRecenter}
+        className="p-3 bg-black/90 backdrop-blur-md border border-white/10 rounded-xl text-white hover:bg-blue-600 transition-all shadow-xl group"
+        title="Recenter on Vessel"
+      >
+        <Crosshair size={20} className="group-hover:rotate-90 transition-transform duration-500" />
+      </motion.button>
+      <motion.button 
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={handleZoomToFit}
+        className="p-3 bg-black/90 backdrop-blur-md border border-white/10 rounded-xl text-white hover:bg-blue-600 transition-all shadow-xl group"
+        title="View Full Route"
+      >
+        <Maximize2 size={20} />
+      </motion.button>
+    </div>
+  );
+}
+
 function TrackingHub({ shipId }: { shipId: string }) {
+  const { t } = useTranslation();
   const [ship, setShip] = useState<ShipData | null>(null);
   const [aiAnalysis, setAiAnalysis] = useState<string>('Analyzing transit variables...');
   const [loading, setLoading] = useState(true);
+  const [genImage, setGenImage] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -364,8 +428,28 @@ function TrackingHub({ shipId }: { shipId: string }) {
     setAiAnalysis(res);
   };
 
-  if (loading) return <div className="h-screen bg-black flex items-center justify-center text-white">Initializing Secure Connection...</div>;
-  if (!ship) return <div className="h-screen bg-black flex items-center justify-center text-red-500">Access Denied. Redirecting...</div>;
+  const handleGenerateSocial = async () => {
+    if (!ship) return;
+    setIsGenerating(true);
+    setGenError(null);
+    try {
+      // Check if user needs to select a key (optional for gemini-2.5-flash-image but good for backup)
+      // For now we try directly.
+      const url = await generateProfileImage('Merchant', ship.name);
+      setGenImage(url);
+    } catch (error: any) {
+      if (error?.message?.includes('429') || error?.message?.includes('RESOURCE_EXHAUSTED')) {
+        setGenError('Quota limit reached. Please try again later or verify your API key in settings.');
+      } else {
+        setGenError('Failed to generate pass. Technical interference detected.');
+      }
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  if (loading) return <div className="h-screen bg-black flex items-center justify-center text-white font-black italic uppercase tracking-widest">Initializing Secure Connection...</div>;
+  if (!ship) return <div className="h-screen bg-black flex items-center justify-center text-red-500 font-bold uppercase tracking-widest">Access Denied. Redirecting...</div>;
 
   return (
     <div className="min-h-screen bg-[#050505] text-white pt-24 pb-12 px-6">
@@ -409,6 +493,27 @@ function TrackingHub({ shipId }: { shipId: string }) {
                        <p className="text-xs">Speed: {ship.speed} knots</p>
                      </div>
                    </Popup>
+                   <MapTooltip direction="top" offset={[0, -20]} opacity={1} className="custom-tooltip">
+                     <div className="p-3 bg-black/90 backdrop-blur-md border border-blue-500/30 rounded-xl shadow-2xl">
+                       <div className="flex items-center gap-2 mb-2">
+                         <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                         <span className="text-[10px] text-white/40 uppercase font-bold tracking-widest">{t('Active Vessel')}</span>
+                       </div>
+                       <h4 className="text-sm font-black text-white italic truncate mb-1">{ship.name}</h4>
+                       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                         <div>
+                           <span className="text-[8px] text-white/30 uppercase font-bold block">{t('Status')}</span>
+                           <span className={cn("text-[10px] font-bold", ship.status === 'Delayed' ? "text-orange-500" : "text-green-500")}>
+                             {ship.status}
+                           </span>
+                         </div>
+                         <div>
+                           <span className="text-[8px] text-white/30 uppercase font-bold block">{t('Speed')}</span>
+                           <span className="text-[10px] font-bold text-white">{ship.speed} kts</span>
+                         </div>
+                       </div>
+                     </div>
+                   </MapTooltip>
                  </Marker>
                  <Polyline 
                     positions={ship.history.map(h => [h.lat, h.lng] as [number, number])} 
@@ -456,6 +561,8 @@ function TrackingHub({ shipId }: { shipId: string }) {
                      </Popup>
                    </CircleMarker>
                  ))}
+
+                 <MapControls currentPos={ship.position} history={ship.history} />
                </MapContainer>
                
                {/* Overlay Details */}
@@ -471,12 +578,12 @@ function TrackingHub({ shipId }: { shipId: string }) {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <span className="text-[10px] text-white/40 uppercase font-bold block">Destination</span>
+                      <span className="text-[10px] text-white/40 uppercase font-bold block">{t('Destination')}</span>
                       <span className="text-sm font-bold truncate">{ship.destination}</span>
                     </div>
                     <div>
-                        <span className="text-[10px] text-white/40 uppercase font-bold block">Vessel Speed</span>
-                        <span className="text-sm font-bold">{ship.speed} Knots</span>
+                        <span className="text-[10px] text-white/40 uppercase font-bold block">{t('Estimated Arrival')}</span>
+                        <span className="text-sm font-bold text-blue-400">{new Date(ship.eta).toLocaleDateString()}</span>
                     </div>
                   </div>
                </div>
@@ -525,35 +632,69 @@ function TrackingHub({ shipId }: { shipId: string }) {
           <div className="lg:col-span-4 space-y-8">
             {/* Historical Transit */}
             <div className="bg-white/5 border border-white/10 rounded-3xl p-8">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-white/70 italic mb-8">Performance Metrics</h3>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={ship.performance}>
-                    <defs>
-                      <linearGradient id="colorEff" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
-                    <XAxis dataKey="time" stroke="#ffffff30" fontSize={10} axisLine={false} tickLine={false} />
-                    <YAxis hide />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: '#111', border: '1px solid #ffffff20', borderRadius: '12px', fontSize: '12px' }}
-                      itemStyle={{ color: '#fff' }}
-                    />
-                    <Area type="monotone" dataKey="efficiency" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorEff)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+              <h3 className="text-sm font-bold uppercase tracking-widest text-white/70 italic mb-8">{t('Performance Metrics')}</h3>
+              
+              <div className="space-y-10">
+                {/* Efficiency Area Chart */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-end">
+                    <span className="text-[10px] text-white/40 uppercase font-bold tracking-widest">Efficiency Wave</span>
+                    <span className="text-lg font-black italic">Avg 91.4%</span>
+                  </div>
+                  <div className="h-40 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={ship.performance}>
+                        <defs>
+                          <linearGradient id="colorEff" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                        <XAxis dataKey="time" stroke="#ffffff30" fontSize={10} axisLine={false} tickLine={false} />
+                        <YAxis hide />
+                        <Tooltip 
+                          contentStyle={{ backgroundColor: '#111', border: '1px solid #ffffff20', borderRadius: '12px', fontSize: '10px' }}
+                          itemStyle={{ color: '#fff' }}
+                        />
+                        <Area type="monotone" dataKey="efficiency" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorEff)" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Fuel Consumption Bar Chart */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-end">
+                    <span className="text-[10px] text-white/40 uppercase font-bold tracking-widest">Fuel Consumption</span>
+                    <span className="text-lg font-black italic text-white/60">452L/hr</span>
+                  </div>
+                  <div className="h-40 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={ship.performance}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                        <XAxis dataKey="time" stroke="#ffffff30" fontSize={10} axisLine={false} tickLine={false} />
+                        <YAxis hide />
+                        <Tooltip 
+                          contentStyle={{ backgroundColor: '#111', border: '1px solid #ffffff20', borderRadius: '12px', fontSize: '10px' }}
+                          itemStyle={{ color: '#fff' }}
+                          cursor={{ fill: '#ffffff05' }}
+                        />
+                        <Bar dataKey="fuel" fill="#3b82f6" radius={[4, 4, 0, 0]} opacity={0.8} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
               </div>
-              <div className="mt-6 pt-6 border-t border-white/10 flex justify-between">
+
+              <div className="mt-8 pt-6 border-t border-white/10 flex justify-between">
                 <div>
-                  <span className="text-[10px] text-white/40 uppercase font-bold block mb-1">Avg Efficiency</span>
-                  <span className="text-2xl font-black italic">91.4% <ArrowUpRight className="inline text-green-500" size={16} /></span>
+                  <span className="text-[10px] text-white/40 uppercase font-bold block mb-1">Operational Health</span>
+                  <span className="text-xl font-black italic text-green-500">Optimal <ArrowUpRight className="inline" size={16} /></span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-white/40 uppercase font-bold block mb-1">Fuel Consumption</span>
-                  <span className="text-2xl font-black italic text-white/60">452L/hr</span>
+                  <span className="text-[10px] text-white/40 uppercase font-bold block mb-1">System Load</span>
+                  <span className="text-xl font-black italic text-white/40">Moderate</span>
                 </div>
               </div>
             </div>
@@ -576,6 +717,70 @@ function TrackingHub({ shipId }: { shipId: string }) {
                   ))}
                </div>
             </div>
+
+            {/* Gasoline Party Section */}
+            <div className="bg-gradient-to-br from-blue-900/20 to-black border border-blue-500/30 rounded-3xl p-8 relative overflow-hidden group">
+               <div className="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-40 transition-opacity">
+                  <Sparkles size={48} className="text-blue-500" />
+               </div>
+               <div className="relative z-10">
+                  <div className="flex items-center gap-2 text-blue-500 text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+                    Exclusive Elite Event
+                  </div>
+                  <h3 className="text-2xl font-black italic text-white uppercase tracking-tighter mb-4">{t('Gasoline Party Access')}</h3>
+                  <p className="text-sm text-white/60 mb-8 leading-relaxed">
+                    {t('Generate your unique digital pass for the upcoming ultra-exclusive maritime gala. Share your status with the elite community.')}
+                  </p>
+                  
+                  {genImage ? (
+                    <div className="space-y-6">
+                      <motion.div 
+                        initial={{ opacity: 0, scale: 0.9 }} 
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="aspect-square rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
+                      >
+                         <img src={genImage} alt="Gasoline Party Pass" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      </motion.div>
+                      <div className="flex gap-4">
+                        <button className="flex-1 py-4 bg-white text-black font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-600 hover:text-white transition-all">
+                          <Download size={18} /> Download
+                        </button>
+                        <button className="p-4 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all">
+                          <Share2 size={18} />
+                        </button>
+                      </div>
+                      <button 
+                        onClick={() => setGenImage(null)}
+                        className="text-white/30 text-xs w-full text-center hover:text-white transition-all"
+                      >
+                        Generate New Version
+                      </button>
+                    </div>
+                  ) : (
+                    <button 
+                      onClick={handleGenerateSocial}
+                      disabled={isGenerating}
+                      className="w-full py-5 bg-blue-600 text-white font-black italic tracking-widest uppercase rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                    >
+                      {isGenerating ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          Coding Pass...
+                        </>
+                      ) : (
+                        <>{t('Generate Digital Pass')} <ArrowUpRight size={18} /></>
+                      )}
+                    </button>
+                  )}
+
+                  {genError && (
+                    <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3">
+                       <AlertTriangle className="text-red-500" size={18} />
+                       <span className="text-xs text-red-500/80">{genError}</span>
+                    </div>
+                  )}
+               </div>
+            </div>
           </div>
 
         </div>
@@ -587,13 +792,14 @@ function TrackingHub({ shipId }: { shipId: string }) {
 // --- App Shell ---
 
 function HomePage({ onAccessClick }: { onAccessClick: () => void }) {
+  const { t } = useTranslation();
   return (
     <>
       <Hero />
       <section className="py-24 bg-white px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-16 items-center">
           <div className="flex-1">
-             <SectionHeader title="The Apex of" subtitle="Maritime Intelligence" />
+             <SectionHeader title={t("The Apex of")} subtitle={t("Maritime Intelligence")} />
              <p className="text-black/60 text-lg leading-relaxed mb-8">
                Our integrated fleet management systems provide more than just location—they deliver precision operational intelligence. From deep-sea cargo transit to complex port logistics, we ensure that the global pulse of trade never misses a beat.
              </p>
