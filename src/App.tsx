@@ -53,7 +53,7 @@ function Navbar({ onLogin }: { onLogin: () => void }) {
           <div className="w-10 h-10 bg-blue-600 rounded flex items-center justify-center transition-transform group-hover:rotate-12">
             <Anchor className="text-white" size={24} />
           </div>
-          <span className="text-2xl font-bold tracking-tighter text-white uppercase italic">Bahri</span>
+          <span className="text-2xl font-bold tracking-tighter text-white uppercase italic">Nexacrude</span>
         </Link>
 
         {/* Desktop Nav */}
@@ -307,7 +307,7 @@ function LoginModal({ onClose, onConfirm, history, onClearHistory }: {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" size={18} />
               <input 
                 type="text"
-                placeholder="e.g. BAHRI-204"
+                placeholder="e.g. NEXA-204"
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white focus:outline-none focus:border-blue-600 transition-all"
                 value={shipId}
                 onChange={(e) => setShipId(e.target.value.toUpperCase())}
@@ -841,14 +841,14 @@ export default function App() {
   const [loginVisible, setLoginVisible] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
-    const saved = localStorage.getItem('bahri_search_history');
+    const saved = localStorage.getItem('nexacrude_search_history');
     return saved ? JSON.parse(saved) : [];
   });
 
   const handleLoginConfirm = (id: string) => {
     const updatedHistory = [id, ...searchHistory.filter(h => h !== id)].slice(0, 5);
     setSearchHistory(updatedHistory);
-    localStorage.setItem('bahri_search_history', JSON.stringify(updatedHistory));
+    localStorage.setItem('nexacrude_search_history', JSON.stringify(updatedHistory));
     
     setActiveShipId(id);
     setIsAuthenticated(true);
@@ -857,7 +857,7 @@ export default function App() {
 
   const handleClearHistory = () => {
     setSearchHistory([]);
-    localStorage.removeItem('bahri_search_history');
+    localStorage.removeItem('nexacrude_search_history');
   };
 
   return (
@@ -888,10 +888,10 @@ export default function App() {
               <div className="max-w-md">
                  <div className="flex items-center gap-2 mb-6">
                     <Anchor className="text-blue-600" size={32} />
-                    <span className="text-3xl font-black italic tracking-tighter uppercase">Bahri</span>
+                    <span className="text-3xl font-black italic tracking-tighter uppercase">Nexacrude</span>
                  </div>
                  <p className="text-white/40 text-sm leading-relaxed mb-8">
-                   Bahri is a global leader in logistics and transportation, driving trade through sophisticated maritime solutions and a commitment to operational excellence.
+                   Nexacrude is a global leader in logistics and transportation, driving trade through sophisticated maritime solutions and a commitment to operational excellence.
                  </p>
                  <div className="flex gap-4">
                     {['LinkedIn', 'X', 'Instagram'].map(social => (
@@ -919,7 +919,7 @@ export default function App() {
               </div>
            </div>
            <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase font-bold tracking-[0.2em] text-white/20">
-              <span>© 2024 Bahri Maritime Elite. All rights reserved.</span>
+              <span>© 2024 Nexacrude Global Shipping. All rights reserved.</span>
               <div className="flex gap-6">
                  <span>Member of Global Shipping Council</span>
                  <span>ISO 9001 Certified</span>

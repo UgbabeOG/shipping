@@ -13,8 +13,8 @@ export interface ShipData {
 
 export const MOCK_SHIPS: ShipData[] = [
   {
-    id: 'BAHRI-204',
-    name: 'Bahri Abha',
+    id: 'NEXA-204',
+    name: 'Nexa Abha',
     type: 'Cargo',
     status: 'In Transit',
     position: [24.7136, 46.6753], // Riyadh area (just for demo start)
@@ -35,8 +35,8 @@ export const MOCK_SHIPS: ShipData[] = [
     ]
   },
   {
-    id: 'BAHRI-772',
-    name: 'Bahri Yanbu',
+    id: 'NEXA-772',
+    name: 'Nexa Yanbu',
     type: 'Tanker',
     status: 'Delayed',
     position: [21.4858, 39.1925], // Jeddah

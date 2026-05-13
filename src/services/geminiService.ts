@@ -28,7 +28,7 @@ export async function generateProfileImage(userName: string, vesselName: string)
             text: `Create a high-end, sophisticated social media profile image for a maritime elite member. 
             The style should be ultra-modern, cinematic, and industrial-luxe. 
             Include the text "ATTENDING GASOLINE PARTY" in a bold, sleek, futuristic font. 
-            Background: A massive modern Bahri cargo ship ${vesselName} at night with glowing blue neon accents and a busy futuristic port. 
+            Background: A massive modern Nexacrude cargo ship ${vesselName} at night with glowing blue neon accents and a busy futuristic port. 
             Atmosphere: Exclusive, powerful, and mysterious.`,
           },
         ],
